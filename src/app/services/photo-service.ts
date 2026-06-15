@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
+import { Camera } from '@capacitor/camera'
 import { UserPhoto } from '../interfaces/user-photo';
+import { MediaResult } from '@capacitor/camera';
 
 @Injectable({
   providedIn: 'root',
@@ -18,5 +19,12 @@ export class PhotoService {
       filepath: 'soon...',
       webviewPath: capturedPhoto.webPath
     });
+  }
+
+  private async savePicture(mediaResult: MediaResult) {
+    return {
+      filepath: 'soon...',
+      webviewPath: 'soon...'
+    }
   }
 }
