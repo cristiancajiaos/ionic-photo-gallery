@@ -3,6 +3,7 @@ import { Camera } from '@capacitor/camera'
 import { UserPhoto } from '../interfaces/user-photo';
 import { MediaResult } from '@capacitor/camera';
 import { Filesystem, Directory} from '@capacitor/filesystem';
+import { Preferences } from '@capacitor/preferences';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +11,8 @@ import { Filesystem, Directory} from '@capacitor/filesystem';
 export class PhotoService {
 
   public photos: UserPhoto[] = [];
+
+  private PHOTO_STORAGE: string = 'photos';
 
   public async addNewToGallery() {
     const capturedPhoto = await Camera.takePhoto({
@@ -19,6 +22,11 @@ export class PhotoService {
     const savedImageFile = await this.savePicture(capturedPhoto);
 
     this.photos.unshift(savedImageFile);
+
+    Preferences.set({
+      key: this.PHOTO_STORAGE,
+      value: JSON.stringify(this.photos)
+    });
   }
 
   private async savePicture(mediaResult: MediaResult) {
@@ -52,5 +60,22 @@ export class PhotoService {
       };
       reader.readAsDataURL(blob);
     });
+  }
+
+  public async loadSaved() {
+    // Se recupera el arreglo cacheado de fotos
+    const { value: photoList } = await Preferences.get({key: this.PHOTO_STORAGE});
+    this.photos = (photoList ? JSON.parse(photoList) : []) as UserPhoto[];
+
+    // Se muestra la foto leyendo en formato base64
+    for (let photo of this.photos) {
+      const readFile = await Filesystem.readFile({
+        path: photo.filepath,
+        directory: Directory.Data
+      });
+
+      // En web, se carga la foto como datos de tipo base64
+      photo.webviewPath = `data:image/jpeg;base64,${readFile.data}`;
+    }
   }
 }
