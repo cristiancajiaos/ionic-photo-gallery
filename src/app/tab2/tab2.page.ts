@@ -10,7 +10,7 @@ import { PhotoService } from '../services/photo-service';
 export class Tab2Page {
 
   constructor(
-    private photoService: PhotoService
+    public photoService: PhotoService
   ) {}
 
   public addPhotoToGallery() {
